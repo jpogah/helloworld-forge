@@ -4,32 +4,35 @@ import (
 	"context"
 	"fmt"
 	"sync"
+
+	"github.com/jpogah/helloworld-forge/internal/model"
 )
 
 type MockStore struct {
 	mu    sync.RWMutex
-	todos map[string]Todo
+	todos map[string]model.Todo
 }
 
 func NewMockStore() *MockStore {
 	return &MockStore{
-		todos: make(map[string]Todo),
+		todos: make(map[string]model.Todo),
 	}
 }
 
-func (m *MockStore) CreateTodo(ctx context.Context, todo *Todo) error {
+func (m *MockStore) CreateTodo(ctx context.Context, todo *model.Todo) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if _, exists := m.todos[todo.ID]; exists {
-		return fmt.Errorf("todo already exists: %s", todo.ID)
+	id := todo.ID.String()
+	if _, exists := m.todos[id]; exists {
+		return fmt.Errorf("todo already exists: %s", id)
 	}
 
-	m.todos[todo.ID] = *todo
+	m.todos[id] = *todo
 	return nil
 }
 
-func (m *MockStore) GetTodo(ctx context.Context, id string) (*Todo, error) {
+func (m *MockStore) GetTodo(ctx context.Context, id string) (*model.Todo, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
@@ -40,16 +43,16 @@ func (m *MockStore) GetTodo(ctx context.Context, id string) (*Todo, error) {
 	return &todo, nil
 }
 
-func (m *MockStore) ListTodos(ctx context.Context, filter ListTodosFilter) ([]Todo, error) {
+func (m *MockStore) ListTodos(ctx context.Context, filter ListTodosFilter) (*ListTodosResult, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
-	var filtered []Todo
+	var filtered []model.Todo
 	for _, todo := range m.todos {
-		if todo.UserID != filter.UserID {
+		if todo.UserID.String() != filter.UserID {
 			continue
 		}
-		if filter.Completed != nil && todo.Completed != *filter.Completed {
+		if filter.Done != nil && todo.Done != *filter.Done {
 			continue
 		}
 		if filter.Priority != nil && todo.Priority != *filter.Priority {
@@ -58,10 +61,12 @@ func (m *MockStore) ListTodos(ctx context.Context, filter ListTodosFilter) ([]To
 		filtered = append(filtered, todo)
 	}
 
+	total := len(filtered)
+
 	// Apply offset
 	if filter.Offset > 0 {
 		if filter.Offset >= len(filtered) {
-			return []Todo{}, nil
+			return &ListTodosResult{Todos: []model.Todo{}, Total: total}, nil
 		}
 		filtered = filtered[filter.Offset:]
 	}
@@ -71,18 +76,23 @@ func (m *MockStore) ListTodos(ctx context.Context, filter ListTodosFilter) ([]To
 		filtered = filtered[:filter.Limit]
 	}
 
-	return filtered, nil
+	if filtered == nil {
+		filtered = []model.Todo{}
+	}
+
+	return &ListTodosResult{Todos: filtered, Total: total}, nil
 }
 
-func (m *MockStore) UpdateTodo(ctx context.Context, todo *Todo) error {
+func (m *MockStore) UpdateTodo(ctx context.Context, todo *model.Todo) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if _, exists := m.todos[todo.ID]; !exists {
-		return fmt.Errorf("todo not found: %s", todo.ID)
+	id := todo.ID.String()
+	if _, exists := m.todos[id]; !exists {
+		return fmt.Errorf("todo not found: %s", id)
 	}
 
-	m.todos[todo.ID] = *todo
+	m.todos[id] = *todo
 	return nil
 }
 

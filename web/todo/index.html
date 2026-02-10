@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App</title>
+<style>
+:root {
+  --bg: #f0f2f5; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
+  --primary: #4f46e5; --primary-hover: #4338ca; --danger: #ef4444;
+  --border: #e5e7eb; --success: #22c55e; --warning: #f59e0b;
+  --radius: 8px; --shadow: 0 1px 3px rgba(0,0,0,.1);
+  --priority-low: #22c55e; --priority-medium: #f59e0b; --priority-high: #ef4444;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); max-width: 680px; margin: 0 auto; overflow: hidden; }
+h1 { text-align: center; padding: 1.5rem; font-size: 1.5rem; border-bottom: 1px solid var(--border); }
+/* Form */
+.form { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+.form-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.form-row input, .form-row select { padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: .875rem; }
+.form-row input[type="text"] { flex: 1; min-width: 120px; }
+.form-row input[type="date"] { width: 140px; }
+.form-row select { width: 110px; }
+.btn { padding: .5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: .875rem; font-weight: 500; transition: background .15s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: .25rem .5rem; font-size: .75rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+/* Toolbar */
+.toolbar { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: .5rem; }
+.tabs { display: flex; gap: .25rem; }
+.tab { padding: .375rem .75rem; border: none; background: none; cursor: pointer; border-radius: var(--radius); font-size: .8rem; color: var(--muted); }
+.tab.active { background: var(--primary); color: #fff; }
+.sort-select { padding: .375rem .5rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: .8rem; }
+/* List */
+.todo-list { list-style: none; min-height: 60px; }
+.todo-item { display: flex; align-items: flex-start; gap: .75rem; padding: .75rem 1.5rem; border-bottom: 1px solid var(--border); transition: background .15s; }
+.todo-item:hover { background: #f9fafb; }
+.todo-item input[type="checkbox"] { margin-top: .25rem; width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+.todo-body { flex: 1; min-width: 0; }
+.todo-title { font-weight: 500; font-size: .95rem; }
+.todo-title.done { text-decoration: line-through; color: var(--muted); }
+.todo-desc { font-size: .8rem; color: var(--muted); margin-top: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todo-meta { display: flex; gap: .5rem; margin-top: .3rem; align-items: center; flex-wrap: wrap; }
+.badge { font-size: .65rem; padding: .1rem .4rem; border-radius: 4px; font-weight: 600; color: #fff; text-transform: uppercase; }
+.badge-low { background: var(--priority-low); }
+.badge-medium { background: var(--priority-medium); }
+.badge-high { background: var(--priority-high); }
+.due { font-size: .7rem; color: var(--muted); }
+.todo-actions { display: flex; gap: .25rem; flex-shrink: 0; }
+.empty, .loading, .error { text-align: center; padding: 2rem; color: var(--muted); font-size: .9rem; }
+.error { color: var(--danger); }
+/* Modal */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 1rem; }
+.modal { background: var(--card); border-radius: var(--radius); padding: 1.5rem; width: 100%; max-width: 440px; }
+.modal h2 { margin-bottom: 1rem; font-size: 1.1rem; }
+.modal label { display: block; font-size: .8rem; font-weight: 500; margin-bottom: .25rem; margin-top: .75rem; }
+.modal input, .modal select, .modal textarea { width: 100%; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: .875rem; font-family: inherit; }
+.modal textarea { resize: vertical; min-height: 60px; }
+.modal-btns { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+@media (max-width: 500px) {
+  body { padding: 1rem .5rem; }
+  .form-row { flex-direction: column; }
+  .form-row input[type="date"], .form-row select { width: 100%; }
+  .todo-item { padding: .75rem 1rem; }
+  .toolbar { padding: .75rem 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>My Todos</h1>
+  <form class="form" id="addForm">
+    <div class="form-row">
+      <input type="text" id="newTitle" placeholder="What needs to be done?" required>
+      <select id="newPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+      <input type="date" id="newDue">
+      <button type="submit" class="btn btn-primary">Add</button>
+    </div>
+    <div class="form-row">
+      <input type="text" id="newDesc" placeholder="Description (optional)" style="flex:1">
+    </div>
+  </form>
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="active">Active</button>
+      <button class="tab" data-filter="completed">Completed</button>
+    </div>
+    <select class="sort-select" id="sortSelect">
+      <option value="created">Newest first</option>
+      <option value="priority">Priority</option>
+    </select>
+  </div>
+  <div id="listContainer"><ul class="todo-list" id="todoList"></ul></div>
+</div>
+<div class="overlay" id="overlay" style="display:none">
+  <div class="modal" id="modal">
+    <h2>Edit Todo</h2>
+    <label for="editTitle">Title</label>
+    <input type="text" id="editTitle" required>
+    <label for="editDesc">Description</label>
+    <textarea id="editDesc"></textarea>
+    <label for="editPriority">Priority</label>
+    <select id="editPriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+    <label for="editDue">Due date</label>
+    <input type="date" id="editDue">
+    <div class="modal-btns">
+      <button class="btn" id="cancelEdit" type="button">Cancel</button>
+      <button class="btn btn-primary" id="saveEdit" type="button">Save</button>
+    </div>
+  </div>
+</div>
+<script>
+const API = '/api/v1/todos';
+const headers = () => {
+  const h = { 'Content-Type': 'application/json' };
+  const t = localStorage.getItem('forge_token');
+  if (t) h['Authorization'] = 'Bearer ' + t;
+  return h;
+};
+
+let todos = [], filter = 'all', sort = 'created', editingId = null;
+
+// API helpers
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, { headers: headers(), ...opts });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText);
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+async function loadTodos() {
+  showLoading();
+  try {
+    todos = await api('');
+    if (!Array.isArray(todos)) todos = todos.data || todos.todos || [];
+    render();
+  } catch (e) { showError(e.message); }
+}
+
+async function createTodo(data) {
+  const todo = await api('', { method: 'POST', body: JSON.stringify(data) });
+  todos.unshift(todo);
+  render();
+}
+
+async function updateTodo(id, data) {
+  const todo = await api('/' + id, { method: 'PUT', body: JSON.stringify(data) });
+  todos = todos.map(t => t.id === id ? todo : t);
+  render();
+}
+
+async function deleteTodo(id) {
+  await api('/' + id, { method: 'DELETE' });
+  todos = todos.filter(t => t.id !== id);
+  render();
+}
+
+// Rendering
+const $ = id => document.getElementById(id);
+const priorityOrder = { high: 0, medium: 1, low: 2 };
+
+function filtered() {
+  let list = [...todos];
+  if (filter === 'active') list = list.filter(t => !t.done && !t.completed);
+  if (filter === 'completed') list = list.filter(t => t.done || t.completed);
+  if (sort === 'priority') list.sort((a, b) => priorityOrder[a.priority || 'low'] - priorityOrder[b.priority || 'low']);
+  else list.sort((a, b) => new Date(b.created_at || b.createdAt || 0) - new Date(a.created_at || a.createdAt || 0));
+  return list;
+}
+
+function isDone(t) { return t.done || t.completed || false; }
+
+function render() {
+  const list = filtered();
+  const ul = $('todoList');
+  if (!list.length) { ul.innerHTML = '<li class="empty">No todos here.</li>'; return; }
+  ul.innerHTML = list.map(t => `
+    <li class="todo-item" data-id="${t.id}">
+      <input type="checkbox" ${isDone(t) ? 'checked' : ''} data-action="toggle" data-id="${t.id}">
+      <div class="todo-body">
+        <div class="todo-title ${isDone(t) ? 'done' : ''}">${esc(t.title)}</div>
+        ${t.description ? `<div class="todo-desc">${esc(t.description)}</div>` : ''}
+        <div class="todo-meta">
+          <span class="badge badge-${t.priority || 'low'}">${t.priority || 'low'}</span>
+          ${t.due_date || t.dueDate ? `<span class="due">${t.due_date || t.dueDate}</span>` : ''}
+        </div>
+      </div>
+      <div class="todo-actions">
+        <button class="btn btn-sm" data-action="edit" data-id="${t.id}">Edit</button>
+        <button class="btn btn-sm btn-danger" data-action="delete" data-id="${t.id}">Del</button>
+      </div>
+    </li>`).join('');
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+function showLoading() { $('todoList').innerHTML = '<li class="loading">Loading...</li>'; }
+function showError(msg) { $('todoList').innerHTML = `<li class="error">Error: ${esc(msg)}</li>`; }
+
+// Event handlers
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    await createTodo({
+      title: $('newTitle').value.trim(),
+      description: $('newDesc').value.trim() || undefined,
+      priority: $('newPriority').value,
+      due_date: $('newDue').value || undefined
+    });
+    e.target.reset(); $('newPriority').value = 'medium';
+  } catch (err) { alert('Failed to add: ' + err.message); }
+  btn.disabled = false;
+});
+
+$('todoList').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const { action, id } = btn.dataset;
+  if (action === 'toggle') {
+    const todo = todos.find(t => t.id == id);
+    if (todo) try { await updateTodo(id, { done: !isDone(todo), completed: !isDone(todo) }); } catch (err) { alert(err.message); render(); }
+  } else if (action === 'edit') {
+    openEdit(todos.find(t => t.id == id));
+  } else if (action === 'delete') {
+    if (confirm('Delete this todo?')) try { await deleteTodo(id); } catch (err) { alert(err.message); }
+  }
+});
+
+$('tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  filter = tab.dataset.filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+  render();
+});
+
+$('sortSelect').addEventListener('change', e => { sort = e.target.value; render(); });
+
+// Edit modal
+function openEdit(todo) {
+  if (!todo) return;
+  editingId = todo.id;
+  $('editTitle').value = todo.title || '';
+  $('editDesc').value = todo.description || '';
+  $('editPriority').value = todo.priority || 'low';
+  $('editDue').value = todo.due_date || todo.dueDate || '';
+  $('overlay').style.display = 'flex';
+}
+
+$('cancelEdit').addEventListener('click', () => { $('overlay').style.display = 'none'; editingId = null; });
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) { $('overlay').style.display = 'none'; editingId = null; } });
+
+$('saveEdit').addEventListener('click', async () => {
+  if (!editingId) return;
+  const btn = $('saveEdit');
+  btn.disabled = true;
+  try {
+    await updateTodo(editingId, {
+      title: $('editTitle').value.trim(),
+      description: $('editDesc').value.trim(),
+      priority: $('editPriority').value,
+      due_date: $('editDue').value || undefined
+    });
+    $('overlay').style.display = 'none'; editingId = null;
+  } catch (err) { alert('Failed to save: ' + err.message); }
+  btn.disabled = false;
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('overlay').style.display = 'none'; editingId = null; } });
+
+loadTodos();
+</script>
+</body>
+</html>

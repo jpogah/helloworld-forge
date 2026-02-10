@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forge TODOs</title>
+<style>
+:root {
+  --color-bg: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-border: #e5e7eb;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-overdue: #fef2f2;
+  --color-overdue-text: #991b1b;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+  --priority-low: #22c55e;
+  --priority-medium: #f59e0b;
+  --priority-high: #ef4444;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Layout */
+.app {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+header .subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Login */
+#loginView {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+}
+
+.login-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: var(--color-text);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-family: var(--font);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color 0.15s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.alert {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  margin-bottom: 1rem;
+}
+
+.alert-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  text-decoration: none;
+}
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+.btn-danger { background: var(--color-danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: var(--color-danger-hover); }
+.btn-ghost { background: transparent; color: var(--color-text-muted); border: 1px solid var(--color-border); }
+.btn-ghost:hover:not(:disabled) { background: var(--color-bg); }
+.btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+.btn-block { width: 100%; }
+
+/* Card */
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Create form */
+.create-form {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.create-form .form-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.create-form .form-row .form-group {
+  margin-bottom: 0;
+}
+
+.create-form .form-row .form-group.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.create-form .desc-row {
+  margin-top: 0.5rem;
+}
+
+.create-form .desc-row .form-group {
+  margin-bottom: 0;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.filter-tab {
+  padding: 0.375rem 0.75rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-family: var(--font);
+  color: var(--color-text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+
+.filter-tab:hover { background: var(--color-bg); }
+.filter-tab.active { background: var(--color-primary); color: #fff; }
+
+.toolbar-right {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.toolbar-right select {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-family: var(--font);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.user-info {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.logout-btn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-family: var(--font);
+}
+
+.logout-btn:hover { background: var(--color-bg); }
+
+/* Todo list */
+.todo-list {
+  list-style: none;
+  min-height: 60px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  transition: background 0.15s;
+}
+
+.todo-item:last-child { border-bottom: none; }
+.todo-item:hover { background: #f9fafb; }
+
+.todo-item.overdue {
+  background: var(--color-overdue);
+}
+
+/* Status toggle */
+.status-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  flex-shrink: 0;
+  padding-top: 0.125rem;
+}
+
+.status-toggle select {
+  font-size: 0.625rem;
+  padding: 0.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-family: var(--font);
+  cursor: pointer;
+  width: 85px;
+  text-align: center;
+}
+
+.status-toggle select.status-pending { border-color: var(--color-text-muted); color: var(--color-text-muted); }
+.status-toggle select.status-in_progress { border-color: var(--color-primary); color: var(--color-primary); }
+.status-toggle select.status-done { border-color: var(--color-success); color: var(--color-success); }
+
+/* Todo body */
+.todo-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-title-display {
+  font-weight: 500;
+  font-size: 0.9375rem;
+  word-break: break-word;
+}
+
+.todo-title-display.done {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.todo-desc-display {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin-top: 0.125rem;
+  word-break: break-word;
+}
+
+.todo-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.375rem;
+}
+
+/* Inline editing */
+.inline-edit input,
+.inline-edit textarea {
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-family: var(--font);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.inline-edit textarea {
+  resize: vertical;
+  min-height: 40px;
+  margin-top: 0.25rem;
+}
+
+.inline-edit-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+}
+
+/* Priority badge */
+.badge {
+  display: inline-block;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-low { background: var(--priority-low); }
+.badge-medium { background: var(--priority-medium); }
+.badge-high { background: var(--priority-high); }
+
+/* Due date */
+.due-date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.due-date.overdue {
+  color: var(--color-overdue-text);
+  font-weight: 600;
+}
+
+/* Actions */
+.todo-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  align-items: flex-start;
+  padding-top: 0.125rem;
+}
+
+/* Empty / Loading / Error states */
+.state-msg {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.state-msg.error { color: var(--color-danger); }
+
+/* Confirmation dialog */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+.confirm-dialog {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.confirm-dialog p {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+}
+
+.confirm-dialog .confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .app { padding: 1rem 0.5rem; }
+
+  .create-form { padding: 1rem; }
+
+  .create-form .form-row {
+    flex-direction: column;
+  }
+
+  .create-form .form-row .form-group { width: 100%; }
+
+  .toolbar { padding: 0.75rem 1rem; }
+
+  .todo-item { padding: 0.75rem 1rem; }
+
+  .todo-actions { flex-direction: column; }
+
+  header h1 { font-size: 1.375rem; }
+}
+
+@media (max-width: 400px) {
+  .filter-tabs { flex-wrap: wrap; }
+  .toolbar-right { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- Login View -->
+<div id="loginView">
+  <div class="login-card">
+    <h2>Forge TODOs</h2>
+    <div id="loginError" class="alert alert-error" style="display:none"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" required placeholder="Password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main App View -->
+<div id="appView" class="app" style="display:none">
+  <header>
+    <h1>Forge TODOs</h1>
+    <div class="subtitle" id="userDisplay"></div>
+  </header>
+
+  <div class="card">
+    <!-- Create Form -->
+    <form class="create-form" id="createForm">
+      <div class="form-row">
+        <div class="form-group grow">
+          <label for="newTitle">Title</label>
+          <input type="text" id="newTitle" placeholder="What needs to be done?" required maxlength="500">
+        </div>
+        <div class="form-group">
+          <label for="newPriority">Priority</label>
+          <select id="newPriority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newDueDate">Due Date</label>
+          <input type="date" id="newDueDate">
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end">
+          <button type="submit" class="btn btn-primary" id="createBtn">Add</button>
+        </div>
+      </div>
+      <div class="desc-row">
+        <div class="form-group">
+          <input type="text" id="newDesc" placeholder="Description (optional)">
+        </div>
+      </div>
+    </form>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="filter-tabs" id="filterTabs">
+        <button type="button" class="filter-tab active" data-filter="all">All</button>
+        <button type="button" class="filter-tab" data-filter="pending">Pending</button>
+        <button type="button" class="filter-tab" data-filter="in_progress">In Progress</button>
+        <button type="button" class="filter-tab" data-filter="done">Done</button>
+      </div>
+      <div class="toolbar-right">
+        <select id="sortSelect">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="priority">Priority</option>
+          <option value="due_date">Due Date</option>
+        </select>
+        <button type="button" class="logout-btn" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Todo List -->
+    <ul class="todo-list" id="todoList">
+      <li class="state-msg">Loading...</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Confirm Dialog (reusable) -->
+<div class="confirm-overlay" id="confirmOverlay" style="display:none">
+  <div class="confirm-dialog">
+    <p id="confirmMessage">Are you sure?</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Config ──
+  const API_BASE = '/v1/todos';
+  const AUTH_URL = '/v1/auth/login';
+  const TOKEN_KEY = 'forge_token';
+  const USER_KEY = 'forge_user';
+
+  // ── State ──
+  let todos = [];
+  let currentFilter = 'all';
+  let currentSort = 'newest';
+  let editingId = null;
+  let confirmCallback = null;
+
+  // ── DOM helpers ──
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => {
+    const el = document.createElement('span');
+    el.textContent = s || '';
+    return el.innerHTML;
+  };
+
+  // ── Auth ──
+  function getToken() { return localStorage.getItem(TOKEN_KEY); }
+  function setToken(token) { localStorage.setItem(TOKEN_KEY, token); }
+  function getUser() { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; } }
+  function setUser(user) { localStorage.setItem(USER_KEY, JSON.stringify(user)); }
+
+  function authHeaders() {
+    const h = { 'Content-Type': 'application/json' };
+    const t = getToken();
+    if (t) h['Authorization'] = 'Bearer ' + t;
+    return h;
+  }
+
+  function isLoggedIn() { return !!getToken(); }
+
+  function logout() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    todos = [];
+    editingId = null;
+    showLogin();
+  }
+
+  function showLogin() {
+    $('loginView').style.display = 'flex';
+    $('appView').style.display = 'none';
+  }
+
+  function showApp() {
+    $('loginView').style.display = 'none';
+    $('appView').style.display = 'block';
+    const user = getUser();
+    $('userDisplay').textContent = user ? user.email || '' : '';
+  }
+
+  // ── API ──
+  async function apiFetch(url, opts = {}) {
+    const res = await fetch(url, { headers: authHeaders(), ...opts });
+    if (res.status === 401) {
+      logout();
+      throw new Error('Session expired. Please sign in again.');
+    }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const msg = body.error || body.message || res.statusText;
+      throw new Error(msg);
+    }
+    if (res.status === 204) return null;
+    return res.json();
+  }
+
+  async function loginRequest(email, password) {
+    const res = await fetch(AUTH_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || body.message || 'Login failed');
+    }
+    return res.json();
+  }
+
+  async function fetchTodos() {
+    const data = await apiFetch(API_BASE + '?limit=200');
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.todos)) return data.todos;
+    if (data && Array.isArray(data.data)) return data.data;
+    return [];
+  }
+
+  async function createTodo(payload) {
+    return apiFetch(API_BASE, { method: 'POST', body: JSON.stringify(payload) });
+  }
+
+  async function updateTodo(id, payload) {
+    return apiFetch(API_BASE + '/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+  }
+
+  async function deleteTodoAPI(id) {
+    return apiFetch(API_BASE + '/' + id, { method: 'DELETE' });
+  }
+
+  // ── Status helpers ──
+  // The backend uses a `done` boolean. We map to three statuses for the UI:
+  // pending = !done (default), in_progress = !done (tracked locally), done = done
+  // We store in_progress state via a convention: we use a separate local set
+  // since the backend only has a boolean. When the backend adds status support,
+  // this can be updated.
+  const inProgressSet = new Set();
+
+  function todoStatus(todo) {
+    if (todo.done) return 'done';
+    if (inProgressSet.has(todo.id)) return 'in_progress';
+    return 'pending';
+  }
+
+  function setTodoStatus(todo, status) {
+    if (status === 'done') {
+      inProgressSet.delete(todo.id);
+      return { done: true };
+    }
+    if (status === 'in_progress') {
+      inProgressSet.add(todo.id);
+      return { done: false };
+    }
+    // pending
+    inProgressSet.delete(todo.id);
+    return { done: false };
+  }
+
+  // ── Filtering & Sorting ──
+  const priorityWeight = { high: 0, medium: 1, low: 2 };
+
+  function filteredTodos() {
+    let list = [...todos];
+    if (currentFilter === 'pending') list = list.filter(t => todoStatus(t) === 'pending');
+    else if (currentFilter === 'in_progress') list = list.filter(t => todoStatus(t) === 'in_progress');
+    else if (currentFilter === 'done') list = list.filter(t => todoStatus(t) === 'done');
+
+    if (currentSort === 'newest') {
+      list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    } else if (currentSort === 'oldest') {
+      list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    } else if (currentSort === 'priority') {
+      list.sort((a, b) => (priorityWeight[a.priority] || 2) - (priorityWeight[b.priority] || 2));
+    } else if (currentSort === 'due_date') {
+      list.sort((a, b) => {
+        const da = a.due_date ? new Date(a.due_date) : new Date('9999-12-31');
+        const db = b.due_date ? new Date(b.due_date) : new Date('9999-12-31');
+        return da - db;
+      });
+    }
+    return list;
+  }
+
+  // ── Date helpers ──
+  function isOverdue(todo) {
+    if (!todo.due_date || todo.done) return false;
+    const due = new Date(todo.due_date);
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return due < now;
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function toDateInputValue(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  // ── Rendering ──
+  function renderList() {
+    const ul = $('todoList');
+    const list = filteredTodos();
+
+    if (!list.length) {
+      const msg = currentFilter === 'all' ? 'No todos yet. Add one above!' : 'No ' + currentFilter.replace('_', ' ') + ' todos.';
+      ul.innerHTML = '<li class="state-msg">' + esc(msg) + '</li>';
+      return;
+    }
+
+    ul.innerHTML = list.map(todo => {
+      const status = todoStatus(todo);
+      const overdue = isOverdue(todo);
+      const isEditing = editingId === todo.id;
+
+      return '<li class="todo-item' + (overdue ? ' overdue' : '') + '" data-id="' + todo.id + '">'
+        + '<div class="status-toggle">'
+        + '<select class="status-' + status + '" data-action="status" data-id="' + todo.id + '">'
+        + '<option value="pending"' + (status === 'pending' ? ' selected' : '') + '>Pending</option>'
+        + '<option value="in_progress"' + (status === 'in_progress' ? ' selected' : '') + '>In Progress</option>'
+        + '<option value="done"' + (status === 'done' ? ' selected' : '') + '>Done</option>'
+        + '</select>'
+        + '</div>'
+        + '<div class="todo-body">'
+        + (isEditing ? renderInlineEdit(todo) : renderDisplay(todo, status, overdue))
+        + '</div>'
+        + '<div class="todo-actions">'
+        + (isEditing
+          ? '<button class="btn btn-sm btn-primary" data-action="save-inline" data-id="' + todo.id + '">Save</button>'
+            + '<button class="btn btn-sm btn-ghost" data-action="cancel-inline" data-id="' + todo.id + '">Cancel</button>'
+          : '<button class="btn btn-sm btn-ghost" data-action="edit" data-id="' + todo.id + '">Edit</button>'
+            + '<button class="btn btn-sm btn-danger" data-action="delete" data-id="' + todo.id + '">Delete</button>'
+        )
+        + '</div>'
+        + '</li>';
+    }).join('');
+  }
+
+  function renderDisplay(todo, status, overdue) {
+    let html = '<div class="todo-title-display' + (status === 'done' ? ' done' : '') + '">' + esc(todo.title) + '</div>';
+    if (todo.description) {
+      html += '<div class="todo-desc-display">' + esc(todo.description) + '</div>';
+    }
+    html += '<div class="todo-meta">';
+    html += '<span class="badge badge-' + (todo.priority || 'medium') + '">' + esc(todo.priority || 'medium') + '</span>';
+    if (todo.due_date) {
+      html += '<span class="due-date' + (overdue ? ' overdue' : '') + '">'
+        + (overdue ? 'Overdue: ' : 'Due: ') + formatDate(todo.due_date) + '</span>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderInlineEdit(todo) {
+    return '<div class="inline-edit">'
+      + '<input type="text" data-field="title" value="' + esc(todo.title) + '" maxlength="500">'
+      + '<textarea data-field="description">' + esc(todo.description || '') + '</textarea>'
+      + '</div>';
+  }
+
+  function showLoading() {
+    $('todoList').innerHTML = '<li class="state-msg">Loading...</li>';
+  }
+
+  function showError(msg) {
+    $('todoList').innerHTML = '<li class="state-msg error">' + esc(msg) + '</li>';
+  }
+
+  // ── Confirmation dialog ──
+  function showConfirm(message, callback) {
+    $('confirmMessage').textContent = message;
+    $('confirmOverlay').style.display = 'flex';
+    confirmCallback = callback;
+  }
+
+  function hideConfirm() {
+    $('confirmOverlay').style.display = 'none';
+    confirmCallback = null;
+  }
+
+  // ── Load data ──
+  async function loadTodos() {
+    showLoading();
+    try {
+      todos = await fetchTodos();
+      renderList();
+    } catch (e) {
+      showError(e.message);
+    }
+  }
+
+  // ── Event: Login ──
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorEl = $('loginError');
+    errorEl.style.display = 'none';
+    const btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+
+    try {
+      const data = await loginRequest($('loginEmail').value.trim(), $('loginPassword').value);
+      setToken(data.token);
+      if (data.user) setUser(data.user);
+      showApp();
+      loadTodos();
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    }
+  });
+
+  // ── Event: Logout ──
+  $('logoutBtn').addEventListener('click', logout);
+
+  // ── Event: Create todo ──
+  $('createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('createBtn');
+    btn.disabled = true;
+
+    const title = $('newTitle').value.trim();
+    const description = $('newDesc').value.trim();
+    const priority = $('newPriority').value;
+    const dueDate = $('newDueDate').value;
+
+    const payload = { title, priority };
+    if (description) payload.description = description;
+    if (dueDate) payload.due_date = dueDate + 'T00:00:00Z';
+
+    try {
+      const todo = await createTodo(payload);
+      todos.unshift(todo);
+      renderList();
+      $('createForm').reset();
+      $('newPriority').value = 'medium';
+    } catch (err) {
+      alert('Failed to create todo: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Event: Todo list interactions ──
+  $('todoList').addEventListener('click', async (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const { action, id } = target.dataset;
+
+    if (action === 'edit') {
+      editingId = id;
+      renderList();
+      const input = $('todoList').querySelector('[data-field="title"]');
+      if (input) input.focus();
+    }
+
+    if (action === 'cancel-inline') {
+      editingId = null;
+      renderList();
+    }
+
+    if (action === 'save-inline') {
+      await saveInlineEdit(id);
+    }
+
+    if (action === 'delete') {
+      showConfirm('Delete this todo? This cannot be undone.', async () => {
+        try {
+          await deleteTodoAPI(id);
+          todos = todos.filter(t => t.id !== id);
+          inProgressSet.delete(id);
+          renderList();
+        } catch (err) {
+          alert('Failed to delete: ' + err.message);
+        }
+      });
+    }
+  });
+
+  // ── Event: Status change ──
+  $('todoList').addEventListener('change', async (e) => {
+    const target = e.target.closest('[data-action="status"]');
+    if (!target) return;
+
+    const id = target.dataset.id;
+    const newStatus = target.value;
+    const todo = todos.find(t => t.id === id);
+    if (!todo) return;
+
+    const patch = setTodoStatus(todo, newStatus);
+
+    try {
+      const updated = await updateTodo(id, patch);
+      todos = todos.map(t => t.id === id ? updated : t);
+      renderList();
+    } catch (err) {
+      alert('Failed to update status: ' + err.message);
+      renderList();
+    }
+  });
+
+  // ── Inline edit: save ──
+  async function saveInlineEdit(id) {
+    const item = $('todoList').querySelector('[data-id="' + id + '"]');
+    if (!item) return;
+
+    const titleInput = item.querySelector('[data-field="title"]');
+    const descInput = item.querySelector('[data-field="description"]');
+    if (!titleInput) return;
+
+    const title = titleInput.value.trim();
+    if (!title) {
+      alert('Title cannot be empty');
+      titleInput.focus();
+      return;
+    }
+
+    const description = descInput ? descInput.value.trim() : '';
+
+    try {
+      const updated = await updateTodo(id, { title, description });
+      todos = todos.map(t => t.id === id ? updated : t);
+      editingId = null;
+      renderList();
+    } catch (err) {
+      alert('Failed to save: ' + err.message);
+    }
+  }
+
+  // ── Inline edit: keyboard shortcuts ──
+  $('todoList').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && editingId) {
+      const target = e.target.closest('[data-field="title"]');
+      if (target) {
+        e.preventDefault();
+        saveInlineEdit(editingId);
+      }
+    }
+    if (e.key === 'Escape' && editingId) {
+      editingId = null;
+      renderList();
+    }
+  });
+
+  // ── Event: Filter tabs ──
+  $('filterTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab) return;
+    currentFilter = tab.dataset.filter;
+    $('filterTabs').querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t === tab));
+    renderList();
+  });
+
+  // ── Event: Sort ──
+  $('sortSelect').addEventListener('change', (e) => {
+    currentSort = e.target.value;
+    renderList();
+  });
+
+  // ── Event: Confirm dialog ──
+  $('confirmOk').addEventListener('click', () => {
+    if (confirmCallback) confirmCallback();
+    hideConfirm();
+  });
+
+  $('confirmCancel').addEventListener('click', hideConfirm);
+
+  $('confirmOverlay').addEventListener('click', (e) => {
+    if (e.target === $('confirmOverlay')) hideConfirm();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('confirmOverlay').style.display !== 'none') {
+      hideConfirm();
+    }
+  });
+
+  // ── Init ──
+  if (isLoggedIn()) {
+    showApp();
+    loadTodos();
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

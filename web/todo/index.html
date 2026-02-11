@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODO App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TODO App</h1>
+    </header>
+
+    <form id="todo-form" class="todo-form">
+      <div class="form-row">
+        <input type="text" id="title" placeholder="What needs to be done?" required>
+        <select id="priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input type="text" id="description" placeholder="Description (optional)">
+        <input type="date" id="dueDate" placeholder="Due date">
+        <button type="submit" id="form-submit-btn">Add</button>
+      </div>
+    </form>
+
+    <div class="controls">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+      <div class="sort-controls">
+        <label for="sort-select">Sort:</label>
+        <select id="sort-select">
+          <option value="createdAt">Date Created</option>
+          <option value="priority">Priority</option>
+          <option value="dueDate">Due Date</option>
+        </select>
+      </div>
+    </div>
+
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <div id="empty-state" class="empty-state">
+      <p>No TODOs yet. Add one above!</p>
+    </div>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
